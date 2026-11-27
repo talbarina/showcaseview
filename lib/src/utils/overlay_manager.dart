@@ -346,10 +346,14 @@ class OverlayManager {
     );
 
     // Wrap with fade animation for tour start/end.
-    if (_fadeController != null) {
-      return FadeTransition(opacity: _fadeController!, child: content);
-    }
-    return content;
+    final fadingContent = _fadeController == null
+        ? content
+        : FadeTransition(opacity: _fadeController!, child: content);
+
+    // Hide the app below from screen readers and accessibility tools for as
+    // long as the overlay covers it and takes its taps (fades included), so
+    // only the tooltips and targets of the tour stay reachable.
+    return BlockSemantics(child: fadingContent);
   }
 
   /// Extracts and returns linked showcase data from controllers.
